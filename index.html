@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bentley Mills | Sales Intelligence Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bentley-black: #1a1a1a;
+  --bentley-charcoal: #2d2d2d;
+  --bentley-dark: #3a3a3a;
+  --bentley-mid: #6b6b6b;
+  --bentley-light: #a0a0a0;
+  --bentley-cream: #f5f0eb;
+  --bentley-warm: #e8e0d8;
+  --bentley-gold: #c9a96e;
+  --bentley-gold-dim: #a08550;
+  --bentley-green: #4a7c59;
+  --bentley-green-light: #e8f0eb;
+  --bentley-red: #8b3a3a;
+  --bentley-blue: #3a5a8b;
+  --radius: 2px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bentley-cream);
+  color: var(--bentley-charcoal);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ===== HEADER ===== */
+header {
+  background: var(--bentley-black);
+  padding: 20px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo-area {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: white;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.logo-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--bentley-gold);
+  display: inline-block;
+  align-self: center;
+}
+
+.logo-subtitle {
+  font-size: 11px;
+  color: var(--bentley-gold);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.header-meta {
+  font-size: 11px;
+  color: var(--bentley-light);
+  letter-spacing: 1px;
+}
+
+/* ===== HERO ===== */
+.hero {
+  background: linear-gradient(135deg, var(--bentley-charcoal) 0%, var(--bentley-black) 100%);
+  padding: 60px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 40px,
+    rgba(201,169,110,0.03) 40px,
+    rgba(201,169,110,0.03) 41px
+  );
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px;
+  font-weight: 400;
+  color: white;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.hero h1 span { color: var(--bentley-gold); }
+
+.hero p {
+  font-size: 15px;
+  color: var(--bentley-light);
+  max-width: 600px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* ===== TABS ===== */
+.tab-bar {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  background: white;
+  border-bottom: 1px solid var(--bentley-warm);
+  position: sticky;
+  top: 62px;
+  z-index: 99;
+}
+
+.tab-btn {
+  padding: 16px 32px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--bentley-mid);
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.3s;
+}
+
+.tab-btn:hover { color: var(--bentley-charcoal); }
+.tab-btn.active {
+  color: var(--bentley-black);
+  border-bottom-color: var(--bentley-gold);
+}
+
+/* ===== PANELS ===== */
+.panel { display: none; padding: 40px; max-width: 1100px; margin: 0 auto; }
+.panel.active { display: block; }
+
+/* ===== PRODUCT RECOMMENDER ===== */
+.selector-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.selector-group label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--bentley-mid);
+  margin-bottom: 8px;
+}
+
+.selector-group select {
+  width: 100%;
+  padding: 12px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  border: 1px solid var(--bentley-warm);
+  border-radius: var(--radius);
+  background: white;
+  color: var(--bentley-charcoal);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b6b' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.selector-group select:focus {
+  outline: none;
+  border-color: var(--bentley-gold);
+}
+
+.generate-btn {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: white;
+  background: var(--bentley-black);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.generate-btn:hover { background: var(--bentley-charcoal); }
+
+/* ===== RESULTS ===== */
+.results { margin-top: 40px; }
+
+.result-card {
+  background: white;
+  border: 1px solid var(--bentley-warm);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.result-header {
+  padding: 20px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--bentley-warm);
+}
+
+.result-header h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.result-tag {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 1px;
+}
+
+.tag-primary { background: var(--bentley-black); color: white; }
+.tag-secondary { background: var(--bentley-warm); color: var(--bentley-charcoal); }
+.tag-green { background: var(--bentley-green-light); color: var(--bentley-green); }
+.tag-gold { background: #f5eedd; color: var(--bentley-gold-dim); }
+
+.result-body { padding: 24px; }
+
+.result-body p {
+  font-size: 14px;
+  color: var(--bentley-mid);
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.detail-item {
+  padding: 12px 16px;
+  background: var(--bentley-cream);
+  border-radius: var(--radius);
+}
+
+.detail-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--bentley-light);
+  margin-bottom: 4px;
+}
+
+.detail-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--bentley-charcoal);
+}
+
+/* ===== SUSTAINABILITY PANEL ===== */
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.cert-card {
+  background: white;
+  border: 1px solid var(--bentley-warm);
+  border-radius: var(--radius);
+  padding: 24px;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: default;
+}
+
+.cert-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.cert-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--bentley-green-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 20px;
+}
+
+.cert-card h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.cert-card p {
+  font-size: 13px;
+  color: var(--bentley-mid);
+  line-height: 1.6;
+}
+
+/* ===== PITCH BUILDER ===== */
+.pitch-output {
+  background: white;
+  border: 1px solid var(--bentley-warm);
+  border-radius: var(--radius);
+  padding: 32px;
+  margin-top: 24px;
+  box-shadow: var(--shadow);
+}
+
+.pitch-output h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+
+.pitch-output p, .pitch-output li {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--bentley-charcoal);
+}
+
+.pitch-output ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+
+.pitch-output li {
+  padding: 8px 0 8px 20px;
+  position: relative;
+}
+
+.pitch-output li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 16px;
+  width: 8px;
+  height: 1px;
+  background: var(--bentley-gold);
+}
+
+.copy-btn {
+  margin-top: 16px;
+  padding: 10px 24px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--bentley-gold-dim);
+  background: none;
+  border: 1px solid var(--bentley-gold);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.copy-btn:hover {
+  background: var(--bentley-gold);
+  color: white;
+}
+
+/* ===== COMPETITIVE PANEL ===== */
+.comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.comp-table th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 16px 20px;
+  text-align: left;
+  border-bottom: 2px solid var(--bentley-warm);
+}
+
+.comp-table th:first-child { background: var(--bentley-black); color: white; }
+.comp-table th.bentley-col { background: var(--bentley-gold); color: white; }
+.comp-table th.comp-col { background: var(--bentley-cream); color: var(--bentley-mid); }
+
+.comp-table td {
+  padding: 14px 20px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--bentley-warm);
+  vertical-align: top;
+}
+
+.comp-table tr:last-child td { border-bottom: none; }
+.comp-table td:first-child {
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--bentley-mid);
+}
+
+.comp-table td:nth-child(2) { background: rgba(201,169,110,0.05); }
+
+.check { color: var(--bentley-green); font-weight: 700; }
+.partial { color: var(--bentley-gold-dim); }
+.miss { color: var(--bentley-light); }
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--bentley-black);
+  padding: 24px 40px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--bentley-mid);
+  letter-spacing: 1px;
+  margin-top: 60px;
+}
+
+footer span { color: var(--bentley-gold); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .selector-grid { grid-template-columns: 1fr; }
+  .cert-grid { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+  header { padding: 16px 20px; flex-direction: column; gap: 8px; }
+  .panel { padding: 24px 20px; }
+  .hero h1 { font-size: 28px; }
+  .tab-btn { padding: 12px 16px; font-size: 10px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <span class="logo-text">Bentley Mills</span>
+    <span class="logo-divider"></span>
+    <span class="logo-subtitle">Sales Intelligence</span>
+  </div>
+  <span class="header-meta">Internal Tool &bull; MACRO Development and Training</span>
+</header>
+
+<div class="hero">
+  <h1>The <span>Money Printer</span></h1>
+  <p>Product recommendations, sustainability positioning, and competitive intelligence built from your catalog.</p>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="recommend">Product Match</button>
+  <button class="tab-btn" data-tab="sustain">Sustainability Pitch</button>
+  <button class="tab-btn" data-tab="compete">Competitive Intel</button>
+</div>
+
+<!-- ===== PRODUCT RECOMMENDER ===== -->
+<div class="panel active" id="recommend">
+  <div class="selector-grid">
+    <div class="selector-group">
+      <label>Market Segment</label>
+      <select id="segment">
+        <option value="">Select segment</option>
+        <option value="corporate">Corporate / Office</option>
+        <option value="healthcare">Healthcare</option>
+        <option value="hospitality">Hospitality</option>
+        <option value="higher-ed">Higher Education</option>
+        <option value="k12">K-12 Education</option>
+        <option value="government">Government / Public Sector</option>
+        <option value="multifamily">Multifamily / Living Spaces</option>
+      </select>
+    </div>
+    <div class="selector-group">
+      <label>Project Priority</label>
+      <select id="priority">
+        <option value="">Select priority</option>
+        <option value="design">Design / Aesthetic Impact</option>
+        <option value="sustainability">Sustainability / LEED</option>
+        <option value="durability">Durability / High Traffic</option>
+        <option value="budget">Budget / Value</option>
+        <option value="speed">Fast Delivery / Timeline</option>
+      </select>
+    </div>
+    <div class="selector-group">
+      <label>Product Format</label>
+      <select id="format">
+        <option value="">Any format</option>
+        <option value="tile">Carpet Tile</option>
+        <option value="broadloom">Broadloom</option>
+        <option value="lvt">LVT</option>
+        <option value="eliteflex">EliteFlex 6ft</option>
+        <option value="walkoff">Walk-Off Tile</option>
+      </select>
+    </div>
+  </div>
+  <button class="generate-btn" onclick="generateRecommendation()">Generate Recommendation</button>
+  <div class="results" id="results"></div>
+</div>
+
+<!-- ===== SUSTAINABILITY PANEL ===== -->
+<div class="panel" id="sustain">
+  <div class="cert-grid">
+    <div class="cert-card">
+      <div class="cert-icon">&#9670;</div>
+      <h4>LEED EBOM Gold</h4>
+      <p>Manufacturing facility. First carpet manufacturer certified. Demonstrates operational sustainability commitment.</p>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">&#9679;</div>
+      <h4>Cradle to Cradle Silver</h4>
+      <p>Product-level certification assessing material health, reutilization, renewable energy, water stewardship, and social fairness.</p>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">&#9733;</div>
+      <h4>Red List Free</h4>
+      <p>All carpet products verified by ILFI. Discloses 100% of ingredients to 100 ppm. Zero Red List chemicals of concern.</p>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">&#9673;</div>
+      <h4>Declare Labels</h4>
+      <p>Full ingredient transparency on all carpet products. Answers: where it comes from, what's in it, where it goes.</p>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">&#9671;</div>
+      <h4>NSF 140 Gold</h4>
+      <p>Sustainability assessment covering public health, environment, energy, and bio-based materials for carpet backings.</p>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">&#9651;</div>
+      <h4>EPD Verified</h4>
+      <p>First North American manufacturer with third-party verified Environmental Product Declaration for broadloom.</p>
+    </div>
+  </div>
+
+  <div class="selector-grid" style="grid-template-columns: 1fr 1fr;">
+    <div class="selector-group">
+      <label>Buyer Type</label>
+      <select id="buyer-type">
+        <option value="architect">Architect / Designer</option>
+        <option value="facility">Facility Manager</option>
+        <option value="developer">Developer / Owner</option>
+        <option value="gc">General Contractor</option>
+      </select>
+    </div>
+    <div class="selector-group">
+      <label>Certification Focus</label>
+      <select id="cert-focus">
+        <option value="leed">LEED Credits</option>
+        <option value="wellness">Health / Red List Free</option>
+        <option value="circular">Circular Economy / Reclamation</option>
+        <option value="general">General Sustainability Story</option>
+      </select>
+    </div>
+  </div>
+  <button class="generate-btn" onclick="generatePitch()">Build Sustainability Pitch</button>
+  <div id="pitch-results"></div>
+</div>
+
+<!-- ===== COMPETITIVE PANEL ===== -->
+<div class="panel" id="compete">
+  <table class="comp-table">
+    <thead>
+      <tr>
+        <th>Attribute</th>
+        <th class="bentley-col">Bentley Mills</th>
+        <th class="comp-col">Shaw Contract</th>
+        <th class="comp-col">Interface</th>
+        <th class="comp-col">Milliken</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>HQ / Manufacturing</td>
+        <td>City of Industry, CA</td>
+        <td>Dalton, GA</td>
+        <td>Atlanta, GA</td>
+        <td>Spartanburg, SC</td>
+      </tr>
+      <tr>
+        <td>Facility LEED Cert</td>
+        <td><span class="check">EBOM Gold</span></td>
+        <td><span class="partial">Varies by plant</span></td>
+        <td><span class="check">Multiple certs</span></td>
+        <td><span class="partial">Varies</span></td>
+      </tr>
+      <tr>
+        <td>Red List Free (All Products)</td>
+        <td><span class="check">Yes, all carpet</span></td>
+        <td><span class="miss">Select products</span></td>
+        <td><span class="check">Extensive</span></td>
+        <td><span class="partial">Select products</span></td>
+      </tr>
+      <tr>
+        <td>Cradle to Cradle</td>
+        <td><span class="check">Silver</span></td>
+        <td><span class="check">Silver/Gold (varies)</span></td>
+        <td><span class="check">Gold/Platinum</span></td>
+        <td><span class="partial">Select products</span></td>
+      </tr>
+      <tr>
+        <td>100% PVC Free</td>
+        <td><span class="check">Yes</span></td>
+        <td><span class="miss">No</span></td>
+        <td><span class="partial">Select lines</span></td>
+        <td><span class="partial">Select lines</span></td>
+      </tr>
+      <tr>
+        <td>Quick Ship Program</td>
+        <td><span class="check">Fast Track (200+)</span></td>
+        <td><span class="check">Quick Ship (extensive)</span></td>
+        <td><span class="partial">Available</span></td>
+        <td><span class="partial">Available</span></td>
+      </tr>
+      <tr>
+        <td>Custom Design Studio</td>
+        <td><span class="check">In-house studio</span></td>
+        <td><span class="check">Available</span></td>
+        <td><span class="check">Available</span></td>
+        <td><span class="check">Available</span></td>
+      </tr>
+      <tr>
+        <td>California Manufactured</td>
+        <td><span class="check">Yes, only CA mfg</span></td>
+        <td><span class="miss">No (Georgia)</span></td>
+        <td><span class="miss">No (Georgia)</span></td>
+        <td><span class="miss">No (S. Carolina)</span></td>
+      </tr>
+      <tr>
+        <td>LVT Offering</td>
+        <td><span class="check">Lowkey, Prompt, + more</span></td>
+        <td><span class="check">Extensive</span></td>
+        <td><span class="check">Extensive</span></td>
+        <td><span class="check">Available</span></td>
+      </tr>
+      <tr>
+        <td>Custom Area Rugs</td>
+        <td><span class="check">Prima Vista (hand-crafted)</span></td>
+        <td><span class="partial">Limited</span></td>
+        <td><span class="miss">No</span></td>
+        <td><span class="partial">Limited</span></td>
+      </tr>
+      <tr>
+        <td>Reclamation Program</td>
+        <td><span class="check">FULFILL</span></td>
+        <td><span class="check">re[TURN]</span></td>
+        <td><span class="check">ReEntry</span></td>
+        <td><span class="partial">Available</span></td>
+      </tr>
+      <tr>
+        <td>OMNIA Partners (Public)</td>
+        <td><span class="check">Yes</span></td>
+        <td><span class="check">Yes</span></td>
+        <td><span class="partial">Varies</span></td>
+        <td><span class="partial">Varies</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top: 32px;">
+    <div class="selector-group">
+      <label>Competitor Objection</label>
+      <select id="objection" style="width:100%;">
+        <option value="shaw-speed">Shaw has faster lead times</option>
+        <option value="interface-sustain">Interface has better sustainability</option>
+        <option value="price">Competitor is cheaper</option>
+        <option value="milliken-perf">Milliken has better performance data</option>
+        <option value="shaw-scale">Shaw is bigger and safer choice</option>
+      </select>
+    </div>
+    <button class="generate-btn" style="margin-top:16px;" onclick="generateObjection()">Build Objection Response</button>
+    <div id="objection-results"></div>
+  </div>
+</div>
+
+<footer>
+  Built by <span>MACRO Development and Training</span> &bull; macdevtraining.com &bull; Sales Intelligence Prototype
+</footer>
+
+<script>
+// ===== TAB SWITCHING =====
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ===== PRODUCT DATA =====
+const products = {
+  corporate: {
+    design: [
+      { name: "SoCal Collection", tag: "NEW 2026", tagClass: "tag-gold", desc: "Eight styles inspired by California's iconic regions. DTLA, The LBC, Ventura, LAX, The OC, HWY 1, The 405, The IE. Rich textures and regional character for distinctive corporate spaces.", formats: "Carpet Tile (18x36, 24x24)", backing: "AFIRMA II, NexStep Cushion", sustainability: "Red List Free, Declare, C2C Silver" },
+      { name: "In Concert Series", tag: "NEWEST", tagClass: "tag-gold", desc: "May 2026 launch. Bentley's latest collection combining musical rhythm with spatial design. Premium aesthetic for forward-thinking corporate environments.", formats: "Carpet Tile", backing: "Multiple options", sustainability: "Red List Free, Declare" },
+    ],
+    sustainability: [
+      { name: "Course of Action / Strictly Business", tag: "FAST TRACK", tagClass: "tag-primary", desc: "Companion products in overlapping palettes of cream, warm and cool grays, taupe, black and navy. Seamless transitions between zones. Full sustainability credential stack.", formats: "Carpet Tile (24x24)", backing: "NexStep Cushion, AFIRMA II", sustainability: "Red List Free, Declare, NSF 140 Gold, C2C Silver, EPD" },
+    ],
+    durability: [
+      { name: "Burnish", tag: "OUTSKIRTS", tagClass: "tag-secondary", desc: "Designed for high-performance corporate environments where durability meets design. Proven in demanding installations.", formats: "Carpet Tile (24x24)", backing: "AFIRMA II Hardback, NexStep Cushion", sustainability: "Red List Free, Declare, C2C Silver" },
+    ],
+    budget: [
+      { name: "Fast Track Collection", tag: "QUICK SHIP", tagClass: "tag-primary", desc: "Over 200 options with expedited delivery. Budget-conscious without sacrificing Bentley quality. Same sustainability certifications as the full catalog.", formats: "Carpet Tile, Broadloom, LVT", backing: "Multiple options", sustainability: "All standard Bentley certs" },
+    ],
+    speed: [
+      { name: "Fast Track Collection", tag: "EXPEDITED", tagClass: "tag-primary", desc: "Maximum flexibility, expedited delivery. Over 200 carpet tile, broadloom, and LVT options ready to ship. The answer to tight timelines.", formats: "Carpet Tile, Broadloom, LVT", backing: "Multiple options", sustainability: "Full Bentley cert stack" },
+    ]
+  },
+  healthcare: {
+    design: [
+      { name: "Batiste", tag: "RECOMMENDED", tagClass: "tag-green", desc: "Refined texture suitable for healthcare environments that need to feel welcoming without sacrificing clinical cleanliness. Subtle patterning reduces visible soiling.", formats: "Carpet Tile (18x36, 24x24)", backing: "Optimum Barrier II (moisture)", sustainability: "Red List Free, Declare, 100% PVC Free" },
+    ],
+    sustainability: [
+      { name: "Lowkey LVT", tag: "LVT", tagClass: "tag-gold", desc: "Luxury vinyl tile with wood visuals. 100% PVC Free. Ideal for healthcare spaces requiring hard surface with warmth. Easy maintenance and superior durability.", formats: "LVT (9x48)", backing: "N/A (rigid core)", sustainability: "Red List Free, 100% PVC Free" },
+    ],
+    durability: [
+      { name: "Prompt LVT", tag: "LVT", tagClass: "tag-gold", desc: "Performance-grade LVT designed for heavy traffic healthcare corridors and common areas. Clean aesthetic with maximum durability.", formats: "LVT", backing: "N/A", sustainability: "Red List Free, Declare" },
+      { name: "Moisture Solutions", tag: "TECHNICAL", tagClass: "tag-secondary", desc: "Optimum Barrier II backing system specifically engineered for moisture-prone healthcare environments. Prevents mold and mildew.", formats: "Available across carpet tile lines", backing: "Optimum Barrier II", sustainability: "NSF 140 Gold" },
+    ],
+    budget: [
+      { name: "Fast Track (Healthcare)", tag: "QUICK SHIP", tagClass: "tag-primary", desc: "Expedited delivery options suitable for healthcare renovations. Includes moisture-resistant backing options.", formats: "Carpet Tile, LVT", backing: "Multiple moisture options", sustainability: "Standard Bentley certs" },
+    ],
+    speed: [
+      { name: "Fast Track (Healthcare)", tag: "EXPEDITED", tagClass: "tag-primary", desc: "Over 200 options with expedited delivery. Critical for healthcare renovation timelines where downtime costs revenue.", formats: "Carpet Tile, LVT", backing: "Multiple options including Optimum Barrier II", sustainability: "Full cert stack" },
+    ]
+  },
+  hospitality: {
+    design: [
+      { name: "The Velvet Lounge", tag: "COLLECTION", tagClass: "tag-gold", desc: "Luxury-forward collection designed for hospitality spaces that demand presence. Rich textures, deep colors, sophisticated patterning.", formats: "Carpet Tile, Broadloom", backing: "NexStep Cushion (comfort underfoot)", sustainability: "Red List Free, Declare, C2C Silver" },
+      { name: "Prima Vista Area Rugs", tag: "CUSTOM", tagClass: "tag-gold", desc: "Hand-tufted, hand-knotted, hand-loomed custom area rugs. 50 patterns, 300 colors. Start from the library or design from scratch with Bentley's artisans.", formats: "Custom area rugs", backing: "N/A", sustainability: "Handcrafted" },
+    ],
+    sustainability: [
+      { name: "Lost Language Collection", tag: "COLLECTION", tagClass: "tag-secondary", desc: "Textural depth with full sustainability credentials. Strong visual impact for hospitality lobbies and public spaces.", formats: "Carpet Tile, Broadloom", backing: "Multiple options", sustainability: "Red List Free, Declare, C2C Silver" },
+    ],
+    durability: [
+      { name: "EliteFlex 6ft Cushion", tag: "PROPRIETARY", tagClass: "tag-primary", desc: "Revolutionary 6ft format combining comfort underfoot with moisture resistance and superior durability. Reduces fatigue in hospitality staff areas while extending carpet life.", formats: "EliteFlex 6ft", backing: "Integrated cushion", sustainability: "Red List Free, Declare" },
+    ],
+    budget: [
+      { name: "Fast Track (Hospitality)", tag: "QUICK SHIP", tagClass: "tag-primary", desc: "Expedited delivery for hospitality renovations where rooms out of service cost revenue daily.", formats: "Carpet Tile, Broadloom, LVT", backing: "Multiple", sustainability: "Standard certs" },
+    ],
+    speed: [
+      { name: "Fast Track (Hospitality)", tag: "EXPEDITED", tagClass: "tag-primary", desc: "Expedited delivery. Over 200 options. Hospitality renovations cannot afford timeline slippage.", formats: "Carpet Tile, Broadloom, LVT", backing: "Multiple", sustainability: "Full cert stack" },
+    ]
+  }
+};
+
+// Default fallback for segments not yet detailed
+const defaultProducts = {
+  design: [
+    { name: "SoCal Collection", tag: "NEW 2026", tagClass: "tag-gold", desc: "Eight California-inspired styles with rich textures and regional character. Versatile across market segments.", formats: "Carpet Tile (18x36, 24x24)", backing: "AFIRMA II, NexStep Cushion", sustainability: "Red List Free, Declare, C2C Silver" },
+  ],
+  sustainability: [
+    { name: "Course of Action / Strictly Business", tag: "CERTIFIED", tagClass: "tag-green", desc: "Full sustainability credential stack. Companion products in neutral palettes for seamless transitions.", formats: "Carpet Tile (24x24)", backing: "NexStep Cushion, AFIRMA II", sustainability: "Red List Free, Declare, NSF 140 Gold, C2C Silver, EPD" },
+  ],
+  durability: [
+    { name: "Burnish", tag: "HIGH TRAFFIC", tagClass: "tag-primary", desc: "Proven in demanding installations. Design meets durability.", formats: "Carpet Tile (24x24)", backing: "AFIRMA II Hardback", sustainability: "Red List Free, Declare, C2C Silver" },
+  ],
+  budget: [
+    { name: "Fast Track Collection", tag: "QUICK SHIP", tagClass: "tag-primary", desc: "Over 200 options. Expedited delivery. Bentley quality at accessible price points.", formats: "Carpet Tile, Broadloom, LVT", backing: "Multiple", sustainability: "Full Bentley cert stack" },
+  ],
+  speed: [
+    { name: "Fast Track Collection", tag: "EXPEDITED", tagClass: "tag-primary", desc: "Maximum flexibility, expedited delivery. 200+ options ready to ship.", formats: "Carpet Tile, Broadloom, LVT", backing: "Multiple", sustainability: "Full cert stack" },
+  ]
+};
+
+function generateRecommendation() {
+  const segment = document.getElementById('segment').value;
+  const priority = document.getElementById('priority').value;
+  const format = document.getElementById('format').value;
+
+  if (!segment || !priority) {
+    document.getElementById('results').innerHTML = '<p style="text-align:center;color:var(--bentley-mid);padding:40px;">Select a market segment and project priority to generate recommendations.</p>';
+    return;
+  }
+
+  const segData = products[segment] || defaultProducts;
+  const recs = segData[priority] || defaultProducts[priority] || defaultProducts.design;
+
+  let html = '';
+  recs.forEach(p => {
+    html += `
+    <div class="result-card">
+      <div class="result-header">
+        <h3>${p.name}</h3>
+        <span class="result-tag ${p.tagClass}">${p.tag}</span>
+      </div>
+      <div class="result-body">
+        <p>${p.desc}</p>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-label">Format</div>
+            <div class="detail-value">${p.formats}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Backing Options</div>
+            <div class="detail-value">${p.backing}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Sustainability</div>
+            <div class="detail-value">${p.sustainability}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Segment Fit</div>
+            <div class="detail-value">${document.getElementById('segment').options[document.getElementById('segment').selectedIndex].text}</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('results').innerHTML = html;
+}
+
+// ===== SUSTAINABILITY PITCH =====
+const pitches = {
+  "architect-leed": {
+    title: "LEED Positioning for Architects",
+    content: "Bentley products contribute to multiple LEED v4.1 credit categories. All carpet products carry third-party verified Environmental Product Declarations (EPDs) and Declare labels, directly supporting MR Credit: Building Product Disclosure and Optimization. Our Red List Free verification through ILFI supports EQ Credit: Low-Emitting Materials. The LEED calculator at bentleymills.com lets you model credit contributions for specific product and backing combinations.",
+    bullets: ["EPDs available for all broadloom and carpet tile lines", "Declare labels on 100% of carpet products", "Red List Free across the entire carpet portfolio", "LEED calculator tool for project-specific modeling", "NSF 140 Gold certified backings"]
+  },
+  "architect-wellness": {
+    title: "Building Health for Design Professionals",
+    content: "Every carpet product Bentley manufactures is LBC Red List Free verified through the International Living Future Institute. This means 100% of ingredients disclosed to 100 ppm with zero chemicals of concern. For architects specifying for WELL Building Standard or Living Building Challenge projects, Bentley products meet the most stringent material health requirements in the industry.",
+    bullets: ["100% ingredient transparency through Declare", "Zero Red List chemicals in any carpet product", "100% PVC Free product lines", "Supports WELL Building Standard material requirements", "Third-party verified, not self-declared"]
+  },
+  "architect-circular": {
+    title: "Circular Design for Architects",
+    content: "Bentley's FULFILL reclamation program provides end-of-life carpet recovery, keeping materials out of landfills and feeding them back into productive use. Combined with Cradle to Cradle Silver certification, Bentley products are designed for circularity from the start. This positions your project to meet increasingly aggressive waste diversion targets.",
+    bullets: ["FULFILL reclamation program for end-of-life recovery", "Cradle to Cradle Silver (material health, reutilization, renewable energy, water, social fairness)", "100% renewable energy in manufacturing (Green-e certified RECs + on-site solar)", "First LEED EBOM Gold certified carpet manufacturing facility"]
+  },
+  "architect-general": {
+    title: "The Bentley Sustainability Story",
+    content: "Bentley Mills operates from the first LEED EBOM Gold certified carpet manufacturing facility in the industry, powered by 100% renewable energy. Every carpet product carries Declare labels and is LBC Red List Free verified. Products are Cradle to Cradle Silver certified and 100% PVC Free. Bentley was the first North American manufacturer to achieve a third-party verified EPD for broadloom.",
+    bullets: ["LEED EBOM Gold facility (first in industry)", "Red List Free verified, all carpet products", "Cradle to Cradle Silver certified", "100% PVC Free", "First EPD for broadloom in North America", "FULFILL reclamation program", "100% renewable energy manufacturing"]
+  },
+  "facility-leed": {
+    title: "LEED Credit Support for Facility Managers",
+    content: "If your building is pursuing LEED certification or recertification, Bentley products can contribute to MR and EQ credits. Our team can provide project-specific documentation including EPDs, Declare labels, and VOC testing data. The online LEED calculator at bentleymills.com models credit contributions by product and backing combination.",
+    bullets: ["EPDs and Declare labels for documentation packages", "VOC testing data available on request", "LEED calculator for credit modeling", "FULFILL program supports waste diversion credits"]
+  },
+  "facility-wellness": {
+    title: "Healthier Buildings for Facility Managers",
+    content: "Bentley carpet products are Red List Free verified, meaning zero chemicals of concern in any product. This matters for occupant health, indoor air quality, and liability management. All products are 100% PVC Free with full ingredient transparency through the Declare program.",
+    bullets: ["Red List Free: zero chemicals of concern", "100% PVC Free product lines", "Low-emitting materials for IAQ compliance", "Full ingredient transparency for building health reporting"]
+  },
+  "facility-circular": {
+    title: "End-of-Life Solutions for Facility Managers",
+    content: "Bentley's FULFILL reclamation program handles end-of-life carpet recovery. When you are ready to replace flooring, Bentley coordinates pickup and ensures materials stay out of the landfill. This supports sustainability reporting and waste diversion targets.",
+    bullets: ["FULFILL program for end-of-life recovery", "Supports waste diversion reporting", "Cradle to Cradle Silver designed for material reutilization", "Contact your Bentley rep to schedule reclamation"]
+  },
+  "facility-general": {
+    title: "Sustainability Overview for Facility Management",
+    content: "Bentley Mills products carry the industry's strongest sustainability credential stack: LEED EBOM Gold facility, Cradle to Cradle Silver products, Red List Free verification, Declare labels, NSF 140 Gold backings, and third-party verified EPDs. The FULFILL reclamation program handles end-of-life recovery.",
+    bullets: ["LEED EBOM Gold certified facility", "Red List Free, all products", "Cradle to Cradle Silver", "NSF 140 Gold backings", "FULFILL reclamation", "100% renewable energy manufacturing"]
+  }
+};
+
+function generatePitch() {
+  const buyer = document.getElementById('buyer-type').value;
+  const focus = document.getElementById('cert-focus').value;
+  const key = buyer + '-' + focus;
+  const pitch = pitches[key] || pitches['architect-general'];
+
+  let bulletHtml = '';
+  pitch.bullets.forEach(b => { bulletHtml += `<li>${b}</li>`; });
+
+  document.getElementById('pitch-results').innerHTML = `
+    <div class="pitch-output">
+      <h3>${pitch.title}</h3>
+      <p>${pitch.content}</p>
+      <ul>${bulletHtml}</ul>
+      <button class="copy-btn" onclick="copyPitch(this)">Copy to Clipboard</button>
+    </div>
+  `;
+}
+
+function copyPitch(btn) {
+  const output = btn.closest('.pitch-output');
+  const text = output.querySelector('h3').textContent + '\n\n' +
+    output.querySelector('p').textContent + '\n\n' +
+    Array.from(output.querySelectorAll('li')).map(li => '- ' + li.textContent).join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = 'Copy to Clipboard'; }, 2000);
+  });
+}
+
+// ===== OBJECTION HANDLER =====
+const objections = {
+  "shaw-speed": {
+    title: "Objection: Shaw Has Faster Lead Times",
+    response: "Acknowledge it, then redirect. Shaw's scale gives them broad inventory, but Bentley's Fast Track program offers over 200 quick-ship options with expedited delivery. The real question is whether they need 200 options fast or 2,000 options eventually. For most projects, Fast Track covers the need. Then pivot to what Shaw cannot match: California manufacturing, 100% PVC Free across the board, and custom design studio collaboration that turns a spec into a signature.",
+    talkTrack: "\"I hear that a lot, and Shaw does have a large inventory. But let me ask: which products are you looking at? Because our Fast Track program ships over 200 options on expedited timelines. And here is what you get with those: Red List Free verification, Declare labels, Cradle to Cradle Silver, all manufactured in our LEED Gold facility in California. Shaw ships fast. We ship fast with credentials.\""
+  },
+  "interface-sustain": {
+    title: "Objection: Interface Has Better Sustainability",
+    response: "Interface has a strong sustainability story, especially around carbon neutrality. Do not dismiss it. Instead, go credential for credential. Bentley has Red List Free verification on ALL carpet products, not select lines. Bentley was the first to achieve LEED EBOM Gold for a carpet manufacturing facility. Bentley was first in North America with a verified EPD for broadloom. And Bentley is 100% PVC Free across all product lines. Interface is strong. Bentley is specific.",
+    talkTrack: "\"Interface does great work in sustainability. We respect them as a competitor. But when you look at the specifics: are all of their products Red List Free? All of ours are. Are they 100% PVC Free across every product line? We are. Our facility was the first carpet manufacturer to achieve LEED EBOM Gold. The difference is not who talks about sustainability more. It is who can document it product by product.\""
+  },
+  "price": {
+    title: "Objection: Competitor is Cheaper",
+    response: "Never compete on price alone. Reframe to total cost of ownership. Bentley's NexStep Cushion backing extends carpet life by up to 50%. XTERA soil and stain resistance reduces maintenance costs and replacement cycles. Red List Free products reduce liability exposure. FULFILL reclamation eliminates disposal costs. The upfront number is one line item. The 10-year number is the real comparison.",
+    talkTrack: "\"I understand budget matters. Let me show you the full picture. Our NexStep backing extends carpet life by up to 50%, which means you are not replacing this floor in 7 years. Our XTERA treatment reduces cleaning frequency. And when it is time to replace, our FULFILL program picks it up at no charge. The per-square-foot price is higher. The 10-year cost is lower.\""
+  },
+  "milliken-perf": {
+    title: "Objection: Milliken Has Better Performance Data",
+    response: "Milliken is excellent at marketing their performance metrics. Redirect to Bentley's specific backing technology. AFIRMA II Hardback and NexStep Cushion are engineered for different performance needs. XTERA is a patented soil and stain resistant applied to all Bentley products. Ask the buyer what specific performance metric they are comparing, because \"better performance\" is vague. Get specific, and Bentley can go toe-to-toe.",
+    talkTrack: "\"Milliken does strong work. What specific performance metric are they highlighting? Because I want to make sure we are comparing the same data. Our AFIRMA II Hardback is engineered for dimensional stability in high-traffic applications. NexStep Cushion extends carpet life by up to 50%. And every Bentley product includes XTERA, our patented stain resistant. Let me pull the specs for the exact product they quoted so we can compare directly.\""
+  },
+  "shaw-scale": {
+    title: "Objection: Shaw is Bigger and Safer Choice",
+    response: "Shaw is a Berkshire Hathaway subsidiary. They are massive. Do not argue with scale. Instead, reframe what \"safe\" means. Safe is a California manufacturer who knows your market. Safe is a design studio that collaborates directly on custom specs, not a 1-800 number. Safe is 45 years of relationships with the architecture community. Safe is a company where the president knows your name. Big is not always safe. Close is.",
+    talkTrack: "\"Shaw is a great company. But let me ask you something: when was the last time your Shaw rep brought their design studio director to a project meeting? Because that is what we do. We are California-based, we know this market, and our design team collaborates directly with your architect. Bentley has been doing this for 45 years. We are not a line item in a Berkshire Hathaway annual report. We are your flooring partner.\""
+  }
+};
+
+function generateObjection() {
+  const key = document.getElementById('objection').value;
+  const obj = objections[key];
+
+  document.getElementById('objection-results').innerHTML = `
+    <div class="pitch-output" style="margin-top:24px;">
+      <h3>${obj.title}</h3>
+      <p><strong style="color:var(--bentley-gold-dim);font-size:11px;letter-spacing:2px;text-transform:uppercase;">Strategy</strong></p>
+      <p>${obj.response}</p>
+      <p style="margin-top:20px;"><strong style="color:var(--bentley-gold-dim);font-size:11px;letter-spacing:2px;text-transform:uppercase;">Talk Track</strong></p>
+      <p style="font-style:italic;border-left:2px solid var(--bentley-gold);padding-left:16px;">${obj.talkTrack}</p>
+      <button class="copy-btn" onclick="copyPitch(this)">Copy to Clipboard</button>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
